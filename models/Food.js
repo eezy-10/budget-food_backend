@@ -13,16 +13,12 @@ const foodSchema = new mongoose.Schema({
     type: String,
     required: true
   },
-  category: {
-    type: String
-  },
+  category: { type: String },
   location: {
     lat: Number,
     lng: Number
   },
-  image: {
-    type: String
-  }
+  image: String
 }, { timestamps: true });
 
-module.exports = mongoose.model("Food", foodSchema);
+export default mongoose.model("Food", foodSchema);

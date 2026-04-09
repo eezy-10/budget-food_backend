@@ -1,7 +1,7 @@
 import express from "express";
-import mongoose from "mongoose";
 import cors from "cors";
 import dotenv from "dotenv";
+import { connectDB } from "./config/db.js";
 
 dotenv.config();
 
@@ -14,9 +14,24 @@ app.get("/", (req, res) => {
   res.send("Food Budget API Running");
 });
 
-// DB Connection
-mongoose.connect(process.env.MONGO_URI)
-  .then(() => console.log("MongoDB Connected"))
-  .catch(err => console.log(err));
+(async () => {
+  try {
+    // Wait for MongoDB connection
+    await connectDB(process.env.MONGO_URI);
+    console.log("MongoDB Connected");
 
-app.listen(5000, () => console.log("Server running on port 5000"));
+    // Start server only AFTER DB connects
+    app.listen(5000, () => {
+      console.log("Server running on port 5000");
+    });
+
+  } catch (error) {
+    console.error("MongoDB connection failed:", error);
+    process.exit(1); // Exit app if DB fails
+  }
+})();
+
+
+import foodRoutes from "./routes/foodRoutes.js";
+
+app.use("/foods", foodRoutes);
